@@ -1,28 +1,24 @@
-import kagglehub
-import os
 import shutil
+from pathlib import Path
+import kagglehub
+
+from config import RAW_DATA_DIR, KAGGLE_DATASET_ID
 
 
 def download_medquad():
-
     print("Downloading MedQuAD dataset...")
 
-    path = kagglehub.dataset_download(
-        "pythonafroz/medquad-medical-question-answer-for-ai-research"
-    )
+    path = Path(kagglehub.dataset_download(KAGGLE_DATASET_ID))
 
-    print(f"Dataset downloaded at: {path}")
+    print(f"Dataset downloaded from: {path}")
 
-    os.makedirs("data/raw", exist_ok=True)
+    RAW_DATA_DIR.mkdir(parents=True, exist_ok=True)
 
-    for file in os.listdir(path):
-        source = os.path.join(path, file)
-        destination = os.path.join("data/raw", file)
+    for file in path.iterdir():
+        if file.is_file():
+            shutil.copy(file, RAW_DATA_DIR / file.name)
 
-        if os.path.isfile(source):
-            shutil.copy(source, destination)
-
-    print("Dataset copied to data/raw")
+    print(f"Dataset copied to {RAW_DATA_DIR}")
 
 
 if __name__ == "__main__":
